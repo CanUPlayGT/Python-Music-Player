@@ -9,6 +9,8 @@ root = tk.Tk()
 root.title("Music Player")
 root.geometry("300x400") 
 
+root.resizable(False, False)
+
 music_list_path = []
 currently_playing_index = None
 
@@ -44,20 +46,44 @@ def toggle_music():
             play_button_text.set("Resume")
         else: 
             play_music(selected_music_index)
-            play_button_text.set("Pause")
+            
     except IndexError:
         pass
 def play_music(index=None):
+    global currently_playing_index
     if index is not None:
         if playback.playing:
             playback.stop()
         playback.load_file(music_list_path[index])
         playback.play()
         currently_playing_index = index
+        play_button_text.set("Pause")
+        print(currently_playing_index)
 
 def on_music_double_click(event):
     play_music(music_listbox.curselection()[0])
-    play_button_text.set("Pause")
+
+def previous():
+    """Plays the previous music in the list."""
+    global currently_playing_index
+    if playback.curr_pos > 2:
+        playback.seek(0)  # Reset the playback duration to start the current song over
+    elif currently_playing_index is not None and currently_playing_index > 0:
+        currently_playing_index -= 1
+        play_music(currently_playing_index)
+        music_listbox.selection_clear(0, "end")
+        music_listbox.select_set(currently_playing_index)
+def next():
+    """Plays the next music in the list."""
+
+    global currently_playing_index
+    print(currently_playing_index)
+    if currently_playing_index is not None and currently_playing_index < len(music_list_path) - 1:
+        currently_playing_index += 1
+        play_music(currently_playing_index)
+        music_listbox.selection_clear(0, "end")
+        music_listbox.select_set(currently_playing_index)
+        
 
 label = tk.Label(root, text="Music Player")
 label.pack()
@@ -78,17 +104,17 @@ music_listbox.bind("<Double-Button-1>", on_music_double_click)
 
 playback_button_frame = tk.Frame(root)
 playback_button_frame.pack(pady=10)
-previous_button = tk.Button(playback_button_frame, text="prev", command=toggle_music)
+previous_button = tk.Button(playback_button_frame, text="prev", command=previous)
 previous_button.grid(row=0, column=0)
 play_button = tk.Button(playback_button_frame, textvariable=play_button_text, command=toggle_music)
 play_button.grid(row=0, column=1)
-next_button = tk.Button(playback_button_frame, text="next", command=toggle_music)
+next_button = tk.Button(playback_button_frame, text="next", command=next)
 next_button.grid(row=0, column=2)
 
 root.mainloop()
 
 #TODO
-#1. Add previous and next buttons.
+#1. Add previous and next buttons (DONE)
 #2. Add functionality to save the playlist to a file and load it back when the application starts.
 #3. Add song title, progress bar and volume control.
 #4. Add option to display song metadata or rename song instead of displaying the full path in the listbox.
